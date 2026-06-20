@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Stopwatch</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        width: 320px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .time {
+        font-size: 40px;
+        margin: 20px 0;
+        font-weight: bold;
+    }
+
+    button {
+        padding: 10px 15px;
+        margin: 5px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .start {
+        background: green;
+        color: white;
+    }
+
+    .reset {
+        background: red;
+        color: white;
+    }
+
+    .lap {
+        background: blue;
+        color: white;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+        max-height: 150px;
+        overflow-y: auto;
+    }
+
+    li {
+        padding: 6px;
+        border-bottom: 1px solid #ddd;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Stopwatch</h2>
+
+    <div class="time" id="display">00:00:00</div>
+
+    <button class="start" onclick="toggleStopwatch()">
+        Start / Pause
+    </button>
+
+    <button class="reset" onclick="resetStopwatch()">
+        Reset
+    </button>
+
+    <button class="lap" onclick="recordLap()">
+        Lap
+    </button>
+
+    <h3>Laps</h3>
+    <ul id="laps"></ul>
+</div>
+
+<script>
+let seconds = 0;
+let interval = null;
+let running = false;
+
+function formatTime(sec) {
+    let hrs = String(Math.floor(sec / 3600)).padStart(2, "0");
+    let mins = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+    let secs = String(sec % 60).padStart(2, "0");
+
+    return `${hrs}:${mins}:${secs}`;
+}
+
+function updateDisplay() {
+    document.getElementById("display").innerText =
+        formatTime(seconds);
+}
+
+function toggleStopwatch() {
+    if (!running) {
+        interval = setInterval(() => {
+            seconds++;
+            updateDisplay();
+        }, 1000);
+
+        running = true;
+    } else {
+        clearInterval(interval);
+        running = false;
+    }
+}
+
+function resetStopwatch() {
+    clearInterval(interval);
+
+    seconds = 0;
+    running = false;
+
+    updateDisplay();
+
+    document.getElementById("laps").innerHTML = "";
+}
+
+function recordLap() {
+    if (seconds === 0) return;
+
+    let li = document.createElement("li");
+
+    li.textContent =
+        `Lap ${document.querySelectorAll("#laps li").length + 1}
+         - ${formatTime(seconds)}`;
+
+    document.getElementById("laps").appendChild(li);
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
